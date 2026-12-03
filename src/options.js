@@ -1,6 +1,7 @@
 import { fetchReviewQueue, fetchUserRepos, matchingRepos } from "./github.js";
 import {
   DEFAULT_CHECK_LABEL,
+  DEFAULT_QUERY,
   LOCAL,
   MIN_CHECK_SECONDS,
   MAX_CHECK_SECONDS,
@@ -14,6 +15,7 @@ import {
 
 const tokenEl = document.getElementById("token");
 const queueFilterEl = document.getElementById("queue-repo-filter");
+const queryEl = document.getElementById("query");
 const repoPickerEl = document.getElementById("repo-picker");
 const filterEl = document.getElementById("filter");
 const listEl = document.getElementById("repo-list");
@@ -107,6 +109,7 @@ async function load() {
   const settings = await readSettings();
   tokenEl.value = settings.token;
   queueFilterEl.value = settings.repoFilter;
+  queryEl.value = settings.query;
   repoState.clear();
   for (const name of settings.repos) repoState.set(name, true);
   renderList();
@@ -188,6 +191,8 @@ clearVisibleBtn.addEventListener("click", () => {
 saveBtn.addEventListener("click", async () => {
   const token = tokenEl.value.trim();
   const repoFilter = queueFilterEl.value.trim();
+  const query = queryEl.value.trim() || DEFAULT_QUERY;
+  queryEl.value = query;
   const repos = repoFilter ? [] : selectedRepos();
   const checkFreq = checkFreqEl.value.trim() || DEFAULT_CHECK_LABEL;
   const checkSeconds = parseDurationToSeconds(checkFreq);
@@ -218,6 +223,7 @@ saveBtn.addEventListener("click", async () => {
     await chrome.storage.sync.set({
       [SYNC.token]: token,
       [SYNC.repoFilter]: repoFilter,
+      [SYNC.query]: query,
       ...(repoFilter ? {} : { [SYNC.repos]: repos }),
       [SYNC.checkSeconds]: checkSeconds,
       [SYNC.checkFreq]: normalized,
@@ -279,6 +285,7 @@ runCheckBtn.addEventListener("click", async () => {
     const repos = selectedRepos().length ? selectedRepos() : settings.repos;
     const items = await fetchReviewQueue(token, normalizeRepos(repos), {
       repoFilter: queueFilterEl.value,
+      query: queryEl.value,
       onDebug,
     });
     await persistQueueItems(items);

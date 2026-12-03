@@ -1,3 +1,5 @@
+import { DEFAULT_QUERY } from "./settings.js";
+
 /**
  * GitHub API helpers shared by service worker + options page.
  * @typedef {{
@@ -161,13 +163,17 @@ export function matchingRepos(repos, filter) {
 /**
  * @param {string} token
  * @param {string[]} repos
- * @param {{ repoFilter?: string, onDebug?: (...args: unknown[]) => void }} [opts]
+ * @param {{
+ *   repoFilter?: string,
+ *   query?: string,
+ *   onDebug?: (...args: unknown[]) => void,
+ * }} [opts]
  * @returns {Promise<QueueItem[]>}
  */
 export async function fetchReviewQueue(
   token,
   repos,
-  { repoFilter = "", onDebug } = {},
+  { repoFilter = "", query = DEFAULT_QUERY, onDebug } = {},
 ) {
   if (!token) throw new Error("Set a GitHub PAT in extension options.");
   if (repoFilter.trim()) {
@@ -183,7 +189,7 @@ export async function fetchReviewQueue(
   const items = [];
   for (let start = 0; start < repos.length; start += reposPerSearch) {
     const batch = repos.slice(start, start + reposPerSearch);
-    items.push(...(await searchReviewQueue(token, batch, onDebug)));
+    items.push(...(await searchReviewQueue(token, batch, query, onDebug)));
   }
   items.sort((a, b) => a.updatedAt.localeCompare(b.updatedAt));
   const queue = items.slice(0, QUEUE_MAX_PAGES * QUEUE_PAGE_SIZE);
@@ -194,11 +200,12 @@ export async function fetchReviewQueue(
 /**
  * @param {string} token
  * @param {string[]} repos
+ * @param {string} query
  * @param {(...args: unknown[]) => void} [onDebug]
  */
-async function searchReviewQueue(token, repos, onDebug) {
+async function searchReviewQueue(token, repos, query, onDebug) {
   const repoQ = repos.map((r) => `repo:${r}`).join(" ");
-  const q = `is:pr is:open review-requested:@me draft:false ${repoQ}`;
+  const q = `${query.trim() || DEFAULT_QUERY} ${repoQ}`;
   onDebug?.("fetchReviewQueue", { repos, q });
 
   /** @type {QueueItem[]} */

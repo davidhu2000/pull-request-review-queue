@@ -4,6 +4,7 @@ export const SYNC = {
   token: "token",
   repos: "repos",
   repoFilter: "repoFilter",
+  query: "query",
   checkSeconds: "checkSeconds",
   checkFreq: "checkFreq",
   checkMinutes: "checkMinutes", // legacy — migrated on read
@@ -16,6 +17,8 @@ export const LOCAL = {
   queueError: "queueError",
   queueReady: "queueReady",
 };
+
+export const DEFAULT_QUERY = "is:pr is:open review-requested:@me draft:false";
 
 export const DEFAULT_CHECK_SECONDS = 120;
 export const DEFAULT_CHECK_LABEL = "2m";
@@ -91,6 +94,7 @@ export function normalizeRepos(raw) {
  *   token: string,
  *   repos: string[],
  *   repoFilter: string,
+ *   query: string,
  *   checkSeconds: number,
  *   checkFreq: string,
  *   debugLogs: boolean,
@@ -103,6 +107,7 @@ export async function readSettings() {
     SYNC.token,
     SYNC.repos,
     SYNC.repoFilter,
+    SYNC.query,
     SYNC.checkSeconds,
     SYNC.checkFreq,
     SYNC.checkMinutes,
@@ -112,6 +117,7 @@ export async function readSettings() {
   const token = String(data[SYNC.token] || "").trim();
   const repos = normalizeRepos(data[SYNC.repos] || []);
   const repoFilter = String(data[SYNC.repoFilter] || "").trim();
+  const query = String(data[SYNC.query] || "").trim() || DEFAULT_QUERY;
 
   let checkSeconds = Number(data[SYNC.checkSeconds]);
   if (!Number.isFinite(checkSeconds) || checkSeconds <= 0) {
@@ -137,7 +143,14 @@ export async function readSettings() {
       .catch(() => {});
   }
 
-  return { token, repos, repoFilter, checkSeconds, checkFreq, debugLogs };
+  return {
+    token,
+    repos,
+    repoFilter,
+    query,
+    checkSeconds, checkFreq,
+    debugLogs,
+  };
 }
 
 /** @param {boolean} on */

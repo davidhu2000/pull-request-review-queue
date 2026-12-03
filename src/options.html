@@ -112,6 +112,40 @@
 
       <section
         class="panel bg-surface border rounded-lg mb-3"
+        aria-labelledby="query-heading"
+      >
+        <div class="panel-head border-b">
+          <h2 id="query-heading" class="text-lg tracking-tight">
+            Pull request filter
+          </h2>
+          <p class="text-xs text-muted mt-1 m-0">
+            GitHub search query for the queue.
+          </p>
+        </div>
+        <label for="query">Search query</label>
+        <input
+          id="query"
+          type="text"
+          placeholder="is:pr is:open review-requested:@me draft:false"
+          autocomplete="off"
+          spellcheck="false"
+          aria-describedby="query-help"
+        />
+        <p id="query-help" class="text-2xs text-muted mt-2 m-0">
+          Use any
+          <a
+            href="https://docs.github.com/en/search-github/searching-on-github/searching-issues-and-pull-requests"
+            target="_blank"
+            rel="noopener"
+            >search qualifiers</a
+          >, such as <code>-label:wip</code> or <code>author:octocat</code>.
+          Repository qualifiers come from the Repositories section. Leave empty
+          to use the default.
+        </p>
+      </section>
+
+      <section
+        class="panel bg-surface border rounded-lg mb-3"
         aria-labelledby="advanced-heading"
       >
         <div class="panel-head border-b">

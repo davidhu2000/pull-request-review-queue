@@ -16,7 +16,8 @@ An `Approve and Next PR` button to approve the current pull request and move dir
 
 ## What PRs are included?
 
-- Queue = `is:pr is:open review-requested:@me draft:false` in selected repositories
+- Queue = `is:pr is:open review-requested:@me draft:false` in selected repositories by default
+- Change the **Pull request filter** in Options to use any [GitHub search qualifiers](https://docs.github.com/en/search-github/searching-on-github/searching-issues-and-pull-requests), such as `-label:wip` or `author:octocat`. Repository qualifiers are added from your repository settings.
 - Order = `updated` ascending (proxy for longest waiting)
 
 ## Installation (unpacked)
