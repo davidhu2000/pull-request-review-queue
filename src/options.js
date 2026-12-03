@@ -299,4 +299,5 @@ runCheckBtn.addEventListener("click", async () => {
   }
 });
 
+document.getElementById("version").textContent = `v${chrome.runtime.getManifest().version}`;
 load();
